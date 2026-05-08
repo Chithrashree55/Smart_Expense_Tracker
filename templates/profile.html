@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- User Information -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div style="font-size: 48px; margin-bottom: 10px;">👤</div>
+                    <h5 class="card-title">{{ user.name }}</h5>
+                    <p class="text-muted">{{ user.email }}</p>
+                    <hr>
+                    <div class="text-start">
+                        <p><strong>User ID:</strong> {{ user.id }}</p>
+                        <p><strong>Member Since:</strong> {{ user.id > 0 and 'Active' or 'Pending' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Statistics -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5 class="card-title">📊 Your Statistics</h5>
+                    <div class="mb-3">
+                        <p class="text-muted">Total Expenses</p>
+                        <h4>{{ stats.total_expenses or 0 }}</h4>
+                    </div>
+                    <div>
+                        <p class="text-muted">Total Amount Spent</p>
+                        <h4>₹{{ "%.2f"|format(stats.total_amount or 0) }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password Form -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">🔐 Change Password</h5>
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" name="old_password" class="form-control" 
+                                   placeholder="Enter your current password" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">New Password</label>
+                            <input type="password" name="new_password" class="form-control" 
+                                   placeholder="Enter new password" required>
+                            <small class="form-text text-muted">At least 6 characters recommended</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" name="confirm_password" class="form-control" 
+                                   placeholder="Confirm new password" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Update Password</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Account Summary -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5 class="card-title">📋 Account Summary</h5>
+                    <div class="row text-center">
+                        <div class="col-md-6">
+                            <p class="text-muted">Profile Status</p>
+                            <h5><span class="badge bg-success">Active</span></h5>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted">Account Security</p>
+                            <h5><span class="badge bg-success">Secure</span></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5 class="card-title">⚙️ Quick Actions</h5>
+                    <div class="d-grid gap-2">
+                        <a href="/budget" class="btn btn-outline-primary">Manage Budget</a>
+                        <a href="/recurring" class="btn btn-outline-primary">Recurring Expenses</a>
+                        <a href="/analytics" class="btn btn-outline-primary">View Analytics</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+</div>
+
+{% endblock %}

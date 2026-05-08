@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>📊 Spending Insights</h2>
+    <p class="text-muted">Deep dive into your spending patterns and trends</p>
+    <hr>
+
+    <!-- Key Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Total Expenses</h6>
+                    <h3>{{ stats.total_expenses or 0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Total Spent</h6>
+                    <h3>₹{{ "%.0f"|format(stats.total_spent or 0) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Average Expense</h6>
+                    <h3>₹{{ "%.0f"|format(stats.avg_expense or 0) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Highest Expense</h6>
+                    <h3>₹{{ "%.0f"|format(stats.max_expense or 0) }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Categories -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">🏆 Top Spending Categories</h5>
+                    {% if top_categories %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Total</th>
+                                    <th>Count</th>
+                                    <th>Avg</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cat in top_categories %}
+                                <tr>
+                                    <td><strong>{{ cat.category }}</strong></td>
+                                    <td>₹{{ "%.2f"|format(cat.total) }}</td>
+                                    <td>{{ cat.count }}</td>
+                                    <td>₹{{ "%.2f"|format(cat.average) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Averages -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">📈 Average Spending by Category</h5>
+                    {% if category_averages %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Average</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cat in category_averages %}
+                                <tr>
+                                    <td>{{ cat.category }}</td>
+                                    <td class="fw-bold">₹{{ "%.2f"|format(cat.avg_amount) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trend Chart -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">📉 6-Month Spending Trend</h5>
+                    {% if trend_data %}
+                    <canvas id="trendChart" style="max-height: 300px;"></canvas>
+                    {% else %}
+                    <p class="text-muted">No historical data</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    {% if trend_data %}
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    const trendChart = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for item in trend_data reversed %}{{ "'" }}{{ item.month }}{{ "'" }}{{ ", " if not loop.last }}{% endfor %}],
+            datasets: [{
+                label: 'Monthly Amount (₹)',
+                data: [{% for item in trend_data reversed %}{{ item.total }}{{ ", " if not loop.last }}{% endfor %}],
+                borderColor: '#36A2EB',
+                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#36A2EB',
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'top' } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+    {% endif %}
+</script>
+
+{% endblock %}

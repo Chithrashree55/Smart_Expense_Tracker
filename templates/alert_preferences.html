@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h2 class="text-white mb-0">
+                        <i class="fas fa-bell"></i> Alert Preferences
+                    </h2>
+                </div>
+                
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Email Notifications:</strong> Manage how you receive alerts and reminders for your expenses and bills.
+                    </div>
+                    
+                    <form method="POST" class="needs-validation">
+                        <!-- Email Display -->
+                        <div class="form-group mb-4">
+                            <label class="form-label"><strong>Notification Email</strong></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                <input type="email" class="form-control" value="{{ user_email }}" disabled>
+                            </div>
+                            <small class="text-muted">Notifications will be sent to this email address</small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <!-- Main Toggle: Email Notifications -->
+                        <div class="form-group mb-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="email_notifications_enabled" 
+                                       name="email_notifications_enabled" 
+                                       {% if preferences['email_notifications_enabled'] %}checked{% endif %}>
+                                <label class="form-check-label" for="email_notifications_enabled">
+                                    <strong>Enable Email Notifications</strong>
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-2">
+                                Master switch for all email notifications. Disable this to stop receiving all emails.
+                            </small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <!-- Budget Alert Settings -->
+                        <div class="card mb-4" id="budget-alert-section">
+                            <div class="card-header bg-light">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="budget_alert_enabled" 
+                                           name="budget_alert_enabled" 
+                                           {% if preferences['budget_alert_enabled'] %}checked{% endif %}>
+                                    <label class="form-check-label" for="budget_alert_enabled">
+                                        <strong><i class="fas fa-chart-pie"></i> Budget Alerts</strong>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="card-body">
+                                <p class="text-muted">
+                                    Get notified when your spending reaches a certain percentage of your monthly budget.
+                                </p>
+                                
+                                <div class="form-group">
+                                    <label for="budget_alert_percentage" class="form-label">
+                                        <strong>Alert Threshold (%)</strong>
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="range" class="form-range" id="budget_alert_percentage" 
+                                               name="budget_alert_percentage" min="50" max="150" step="5"
+                                               value="{{ preferences['budget_alert_percentage'] }}" 
+                                               oninput="updateBudgetThreshold(this.value)">
+                                    </div>
+                                    <div class="mt-2">
+                                        <span class="badge bg-info" id="threshold-badge">
+                                            {{ preferences['budget_alert_percentage'] }}%
+                                        </span>
+                                        <small class="text-muted d-block mt-2">
+                                            You'll receive alerts when spending exceeds this percentage of your budget.
+                                        </small>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-warning mt-3">
+                                    <strong>Examples:</strong>
+                                    <ul class="mb-0">
+                                        <li>50% = Alert when budget is half spent</li>
+                                        <li>80% = Alert when budget is 80% spent (recommended)</li>
+                                        <li>100% = Alert only when budget is exceeded</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Bill Reminder Settings -->
+                        <div class="card mb-4" id="bill-reminder-section">
+                            <div class="card-header bg-light">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="bill_reminder_enabled" 
+                                           name="bill_reminder_enabled" 
+                                           {% if preferences['bill_reminder_enabled'] %}checked{% endif %}>
+                                    <label class="form-check-label" for="bill_reminder_enabled">
+                                        <strong><i class="fas fa-calendar-check"></i> Bill Reminders</strong>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="card-body">
+                                <p class="text-muted">
+                                    Receive email reminders for your upcoming bill payments based on the due dates you set.
+                                </p>
+                                
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    Reminders are sent when you add a new bill to help you remember payment dates.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Save Preferences
+                            </button>
+                            <a href="{{ url_for('profile') }}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Back to Profile
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Section -->
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card border-0">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-lightbulb text-warning"></i> Tips</h5>
+                    <ul>
+                        <li><strong>Privacy:</strong> We never share your email address with third parties</li>
+                        <li><strong>Frequency:</strong> You'll receive alerts when spending events occur, not bulk emails</li>
+                        <li><strong>Customization:</strong> Adjust thresholds to get alerts when it matters to you</li>
+                        <li><strong>Disable Anytime:</strong> You can disable notifications anytime from this page</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateBudgetThreshold(value) {
+    document.getElementById('threshold-badge').textContent = value + '%';
+}
+
+// Disable/Enable subsections based on master toggle
+document.getElementById('email_notifications_enabled').addEventListener('change', function() {
+    const isEnabled = this.checked;
+    document.getElementById('budget-alert-section').style.opacity = isEnabled ? '1' : '0.5';
+    document.getElementById('bill-reminder-section').style.opacity = isEnabled ? '1' : '0.5';
+    document.getElementById('budget_alert_enabled').disabled = !isEnabled;
+    document.getElementById('bill_reminder_enabled').disabled = !isEnabled;
+});
+
+// Initial state
+if (!document.getElementById('email_notifications_enabled').checked) {
+    document.getElementById('budget-alert-section').style.opacity = '0.5';
+    document.getElementById('bill-reminder-section').style.opacity = '0.5';
+    document.getElementById('budget_alert_enabled').disabled = true;
+    document.getElementById('bill_reminder_enabled').disabled = true;
+}
+</script>
+
+<style>
+    .card {
+        border-radius: 10px;
+        transition: transform 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .bg-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .form-range {
+        height: 8px;
+    }
+    
+    .badge {
+        font-size: 16px;
+        padding: 8px 12px;
+    }
+</style>
+{% endblock %}

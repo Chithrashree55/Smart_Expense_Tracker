@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>🏷️ Tag: {{ tag_name }}</h2>
+    <p class="text-muted">All expenses tagged with "{{ tag_name }}"</p>
+    <hr>
+
+    <!-- Summary -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Total Amount</h6>
+                    <h3>₹{{ "%.2f"|format(total) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Expenses</h6>
+                    <h3>{{ expenses|length }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Average</h6>
+                    <h3>₹{{ "%.2f"|format(total / expenses|length if expenses else 0) }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expenses Table -->
+    <div class="table-responsive">
+        {% if expenses %}
+        <table class="table table-bordered table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.date }}</td>
+                    <td><span class="badge bg-info">{{ expense.category }}</span></td>
+                    <td>{{ expense.description }}</td>
+                    <td class="fw-bold">₹{{ "%.2f"|format(expense.amount) }}</td>
+                    <td>
+                        <a href="/edit/{{ expense.id }}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                        <a href="/delete/{{ expense.id }}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('Are you sure?')">🗑️ Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">
+            No expenses with this tag
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-4">
+        <a href="/tags" class="btn btn-outline-primary">← Back to Tags</a>
+        <a href="/dashboard" class="btn btn-secondary">← Dashboard</a>
+    </div>
+</div>
+
+{% endblock %}

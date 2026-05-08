@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>🏷️ Expense Tags</h2>
+    <p class="text-muted">Organize expenses with custom tags for better categorization</p>
+    <hr>
+
+    <div class="row">
+        <!-- Create Tag Form -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">➕ Create New Tag</h5>
+                    <form method="POST">
+                        <input type="hidden" name="action" value="add">
+
+                        <div class="mb-3">
+                            <label class="form-label">Tag Name</label>
+                            <input type="text" name="tag_name" class="form-control" 
+                                   placeholder="e.g., Work, Home, Travel" required>
+                            <small class="form-text text-muted">Use meaningful names</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Create Tag</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tags List -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Your Tags</h5>
+                    
+                    {% if tags %}
+                    <div class="row">
+                        {% for tag in tags %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="card-title mb-1">
+                                                <a href="/tag/{{ tag.id }}" class="text-decoration-none">
+                                                    🏷️ {{ tag.tag_name }}
+                                                </a>
+                                            </h6>
+                                            <small class="text-muted">
+                                                Used in {{ tag.usage_count }} expense{{ "es" if tag.usage_count != 1 }}
+                                            </small>
+                                        </div>
+                                        <form method="POST" style="display:inline;">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="tag_id" value="{{ tag.id }}">
+                                            <button type="submit" class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Delete this tag?')">🗑️</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">No tags yet. Create one to organize your expenses!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tag Tips -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">💡 How to Use Tags</h5>
+                    <ul class="mb-0">
+                        <li>Create tags for different purposes (Work, Personal, Home, Travel, etc.)</li>
+                        <li>Assign tags to expenses for better organization</li>
+                        <li>Click on a tag to view all expenses with that tag</li>
+                        <li>Use tags to track specific projects or life areas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+</div>
+
+{% endblock %}

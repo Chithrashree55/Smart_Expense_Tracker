@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>📋 Monthly Reports</h2>
+    <p class="text-muted">Detailed breakdown of your spending patterns</p>
+    <hr>
+
+    <!-- Current Month Summary -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Current Month (This Month)</h5>
+                    <h2>₹{{ "%.2f"|format(current_month_total) }}</h2>
+                    <p class="card-text">Total spent</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6 Month Comparison -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Last 6 Months Overview</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Total Amount</th>
+                                    <th>Transactions</th>
+                                    <th>Average per Transaction</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for data in monthly_data %}
+                                <tr>
+                                    <td><strong>{{ data.month }}</strong></td>
+                                    <td>₹{{ "%.2f"|format(data.total) }}</td>
+                                    <td>{{ data.count }}</td>
+                                    <td>₹{{ "%.2f"|format(data.total / data.count) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Breakdown (Current Month) -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Current Month - Category Breakdown</h5>
+                    {% if category_breakdown %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Total</th>
+                                    <th>Count</th>
+                                    <th>Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in category_breakdown %}
+                                <tr>
+                                    <td><span class="badge bg-info">{{ item.category }}</span></td>
+                                    <td class="fw-bold">₹{{ "%.2f"|format(item.total) }}</td>
+                                    <td>{{ item.count }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar" role="progressbar" 
+                                                 style="width: {{ (item.total / current_month_total * 100) if current_month_total > 0 else 0 }}%;">
+                                                {{ "%.1f"|format((item.total / current_month_total * 100) if current_month_total > 0 else 0) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <canvas id="categoryChart" style="max-height: 300px;"></canvas>
+                    {% else %}
+                    <p class="text-muted">No expenses this month</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    {% if category_breakdown %}
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in category_breakdown %}'{{ item.category }}'{{ ", " if not loop.last }}{% endfor %}],
+            datasets: [{
+                label: 'Amount (₹)',
+                data: [{% for item in category_breakdown %}{{ item.total }}{{ ", " if not loop.last }}{% endfor %}],
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'],
+                borderColor: '#fff',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: true, position: 'top' }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    {% endif %}
+</script>
+
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <!-- Page Header -->
+        <div class="mb-5 text-center">
+            <h1 class="page-title"><i class="bi bi-pencil-square"></i> Edit Expense</h1>
+            <p class="page-subtitle">Update your expense details</p>
+        </div>
+
+        <div class="card border-0">
+            <div class="card-header bg-light border-0 py-3">
+                <h6 class="mb-0" style="color: var(--dark-text); font-weight: 600;">
+                    <i class="bi bi-info-circle"></i> Expense Details
+                </h6>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST" class="needs-validation" novalidate>
+
+                    <!-- Amount Field -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-currency-rupee"></i> Amount <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            <input class="form-control" 
+                                   name="amount"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   placeholder="0.00"
+                                   value="{{ expense.amount }}"
+                                   required
+                                   aria-label="Expense amount">
+                        </div>
+                        <small class="form-text">The amount you spent</small>
+                        <div class="invalid-feedback">
+                            Please enter a valid amount.
+                        </div>
+                    </div>
+
+                    <!-- Category Dropdown -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-tag-fill"></i> Category <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" name="category" required aria-label="Expense category">
+                            <option value="" disabled>Select a category...</option>
+                            <option value="Food" {% if expense.category == 'Food' %}selected{% endif %}>🍔 Food & Dining</option>
+                            <option value="Travel" {% if expense.category == 'Travel' %}selected{% endif %}>🚗 Travel & Transport</option>
+                            <option value="Shopping" {% if expense.category == 'Shopping' %}selected{% endif %}>🛍️ Shopping</option>
+                            <option value="Bills" {% if expense.category == 'Bills' %}selected{% endif %}>📄 Bills & Utilities</option>
+                            <option value="Entertainment" {% if expense.category == 'Entertainment' %}selected{% endif %}>🎬 Entertainment</option>
+                            <option value="Health" {% if expense.category == 'Health' %}selected{% endif %}>⚕️ Health & Medical</option>
+                            <option value="Education" {% if expense.category == 'Education' %}selected{% endif %}>📚 Education</option>
+                            <option value="Other" {% if expense.category == 'Other' %}selected{% endif %}>◎ Other</option>
+                        </select>
+                        <small class="form-text">Choose the category that best fits this expense</small>
+                        <div class="invalid-feedback">
+                            Please select a category.
+                        </div>
+                    </div>
+
+                    <!-- Description Field -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-file-text"></i> Description <span class="text-muted">(optional)</span>
+                        </label>
+                        <textarea class="form-control"
+                                  name="description"
+                                  placeholder="Add details about this expense..."
+                                  rows="2"
+                                  aria-label="Expense description"
+                                  maxlength="200">{{ expense.description }}</textarea>
+                        <small class="form-text">Brief notes about what you purchased (max 200 characters)</small>
+                    </div>
+
+                    <!-- Date Field -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-calendar3"></i> Date <span class="text-danger">*</span>
+                        </label>
+                        <input class="form-control"
+                               name="date"
+                               type="date"
+                               value="{{ expense.date }}"
+                               required
+                               aria-label="Expense date">
+                        <small class="form-text">When this expense occurred</small>
+                        <div class="invalid-feedback">
+                            Please select a date.
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-3 mt-5">
+                        <button class="btn btn-primary btn-lg" type="submit">
+                            <i class="bi bi-check-circle"></i> Update Expense
+                        </button>
+                        <a href="/dashboard" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                    </div>
+
+                    <!-- Info Alert -->
+                    <div class="alert alert-info mt-4 d-flex align-items-center" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <small>💡 Tip: Use consistent categories to get better spending insights.</small>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Change History -->
+        <div class="card border-0 mt-4" style="background: var(--light-bg);">
+            <div class="card-body">
+                <h6 class="mb-3"><i class="bi bi-clock-history"></i> Last Updated</h6>
+                <small class="text-muted">
+                    This expense was originally created on {{ expense.date }}. 
+                    You can modify any details above and click "Update Expense" to save your changes.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+
+{% endblock %}
