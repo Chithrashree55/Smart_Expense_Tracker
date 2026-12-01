@@ -1,12 +1,16 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, session, send_file
 from flask_mysqldb import MySQL
 from werkzeug.security import generate_password_hash, check_password_hash
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
+from flask_mail import Message
 import MySQLdb.cursors
 import csv
 import io
+import hashlib
+import hmac
 from functools import wraps
 from config import *
-from email_service import init_mail, send_budget_alert, send_bill_reminder
+from email_service import init_mail, mail, send_budget_alert, send_bill_reminder
 import sys
 
 app = Flask(__name__)
@@ -118,6 +122,103 @@ def login():
             flash("User not found", "error")
 
     return render_template('login.html')
+
+# ---------------- PASSWORD RESET ----------------
+def _password_reset_fingerprint(password_hash):
+    return hmac.new(
+        str(SECRET_KEY).encode('utf-8'),
+        password_hash.encode('utf-8'),
+        hashlib.sha256
+    ).hexdigest()
+
+
+@app.route('/forgot-password', methods=['GET', 'POST'])
+def forgot_password():
+    if request.method == 'POST':
+        if not MAIL_USERNAME:
+            app.logger.warning("Password reset requested but email is not configured.")
+            flash("Password reset email is not configured. Please contact the administrator.")
+            return redirect(url_for('forgot_password'))
+
+        email = request.form.get('email', '').strip()
+        cursor = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
+        cursor.execute("SELECT email, password FROM users WHERE email=%s", (email,))
+        user = cursor.fetchone()
+        cursor.close()
+
+        if user:
+            serializer = URLSafeTimedSerializer(SECRET_KEY)
+            token = serializer.dumps({
+                'email': user['email'],
+                'fingerprint': _password_reset_fingerprint(user['password'])
+            }, salt='password-reset')
+            reset_url = url_for('reset_password', token=token, _external=True)
+            message = Message(
+                subject='Reset your Smart Expense Tracker password',
+                recipients=[user['email']],
+                body=(
+                    'We received a request to reset your password. '
+                    'Use this link within one hour:\n\n'
+                    f'{reset_url}\n\n'
+                    'If you did not request this, you can ignore this email.'
+                )
+            )
+            try:
+                mail.send(message)
+            except Exception:
+                app.logger.exception("Failed to send password reset email.")
+
+        flash("If an account exists for that email, a password reset link will be sent.")
+        return redirect(url_for('forgot_password'))
+
+    return render_template('forgot_password.html')
+
+
+@app.route('/reset-password/<token>', methods=['GET', 'POST'])
+def reset_password(token):
+    serializer = URLSafeTimedSerializer(SECRET_KEY)
+    try:
+        reset_data = serializer.loads(token, salt='password-reset', max_age=3600)
+    except SignatureExpired:
+        flash("This password reset link has expired. Please request a new one.")
+        return redirect(url_for('forgot_password'))
+    except BadSignature:
+        flash("This password reset link is invalid. Please request a new one.")
+        return redirect(url_for('forgot_password'))
+
+    cursor = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
+    cursor.execute(
+        "SELECT id, password FROM users WHERE email=%s",
+        (reset_data.get('email'),)
+    )
+    user = cursor.fetchone()
+    if not user or not hmac.compare_digest(
+        reset_data.get('fingerprint', ''),
+        _password_reset_fingerprint(user['password'])
+    ):
+        cursor.close()
+        flash("This password reset link is invalid or has already been used.")
+        return redirect(url_for('forgot_password'))
+
+    if request.method == 'POST':
+        password = request.form.get('password', '')
+        confirm_password = request.form.get('confirm_password', '')
+        if len(password) < 6:
+            flash("Your password must be at least 6 characters.")
+        elif password != confirm_password:
+            flash("The passwords do not match.")
+        else:
+            cursor.execute(
+                "UPDATE users SET password=%s WHERE id=%s",
+                (generate_password_hash(password), user['id'])
+            )
+            mysql.connection.commit()
+            cursor.close()
+            flash("Your password has been reset. You can now sign in.")
+            return redirect(url_for('login'))
+
+    cursor.close()
+    return render_template('reset_password.html')
 
 # ---------------- DASHBOARD ----------------
 @app.route('/dashboard')

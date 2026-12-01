@@ -107,6 +107,16 @@ SECRET_KEY=your_secret_key_here
 > Important: If your MySQL root account has a password (for example `2006`), set it in `MYSQL_PASSWORD`.
 
 The app loads these values automatically from environment variables.
+Password reset links are emailed, so configure SMTP in `.env` for this feature:
+```env
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USE_TLS=True
+MAIL_USERNAME=your_email@example.com
+MAIL_PASSWORD=your_email_app_password
+MAIL_DEFAULT_SENDER=your_email@example.com
+```
+Reset links expire after one hour and stop working once the password is changed.
 
 ### 7. Run the Application
 For development:

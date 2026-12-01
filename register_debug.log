@@ -60,3 +60,88 @@ Values: name=Chithuu, email=chithrashree56@gmail.com, password=*
 Starting registration
 Insert successful
 About to redirect to login
+REGISTER CALLED: method=GET
+GET - rendering template
+REGISTER CALLED: method=GET
+GET - rendering template
+REGISTER CALLED: method=POST
+POST processing
+Form data: {'name': 'Chithra', 'email': 'chithrashree55@gmail.com', 'password': 'Chithra@123'}
+Values: name=Chithra, email=chithrashree55@gmail.com, password=*
+Starting registration
+DB Error: (1062, "Duplicate entry 'chithrashree55@gmail.com' for key 'users.email'")
+Traceback (most recent call last):
+  File "C:\Users\Chithra Shree K\smart_expense_tracker\app.py", line 79, in register
+    cursor.execute("INSERT INTO users (name,email,password) VALUES (%s,%s,%s)",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   (name, email, password))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\cursors.py", line 179, in execute
+    res = self._query(mogrified_query)
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\cursors.py", line 330, in _query
+    db.query(q)
+    ~~~~~~~~^^^
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\connections.py", line 286, in query
+    _mysql.connection.query(self, query)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+MySQLdb.IntegrityError: (1062, "Duplicate entry 'chithrashree55@gmail.com' for key 'users.email'")
+REGISTER CALLED: method=POST
+POST processing
+Form data: {'name': 'Chithra', 'email': 'chithrashree86@gmail.com', 'password': 'Chithra@123'}
+Values: name=Chithra, email=chithrashree86@gmail.com, password=*
+Starting registration
+DB Error: (1062, "Duplicate entry 'chithrashree86@gmail.com' for key 'users.email'")
+Traceback (most recent call last):
+  File "C:\Users\Chithra Shree K\smart_expense_tracker\app.py", line 79, in register
+    cursor.execute("INSERT INTO users (name,email,password) VALUES (%s,%s,%s)",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   (name, email, password))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\cursors.py", line 179, in execute
+    res = self._query(mogrified_query)
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\cursors.py", line 330, in _query
+    db.query(q)
+    ~~~~~~~~^^^
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\connections.py", line 286, in query
+    _mysql.connection.query(self, query)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+MySQLdb.IntegrityError: (1062, "Duplicate entry 'chithrashree86@gmail.com' for key 'users.email'")
+REGISTER CALLED: method=GET
+GET - rendering template
+REGISTER CALLED: method=POST
+POST processing
+Form data: {'name': 'Chithra Shree', 'email': 'chithrashree55@gmail.com', 'password': 'Chithra@123'}
+Values: name=Chithra Shree, email=chithrashree55@gmail.com, password=*
+Starting registration
+DB Error: (1062, "Duplicate entry 'chithrashree55@gmail.com' for key 'users.email'")
+Traceback (most recent call last):
+  File "C:\Users\Chithra Shree K\smart_expense_tracker\app.py", line 79, in register
+    cursor.execute("INSERT INTO users (name,email,password) VALUES (%s,%s,%s)",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   (name, email, password))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\cursors.py", line 179, in execute
+    res = self._query(mogrified_query)
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\cursors.py", line 330, in _query
+    db.query(q)
+    ~~~~~~~~^^^
+  File "C:\Users\Chithra Shree K\AppData\Local\Programs\Python\Python314\Lib\site-packages\MySQLdb\connections.py", line 286, in query
+    _mysql.connection.query(self, query)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+MySQLdb.IntegrityError: (1062, "Duplicate entry 'chithrashree55@gmail.com' for key 'users.email'")
+REGISTER CALLED: method=POST
+POST processing
+Form data: {'name': 'Chithra Shree', 'email': 'lakshmichithra12@gmail.com', 'password': 'Chithra2123'}
+Values: name=Chithra Shree, email=lakshmichithra12@gmail.com, password=*
+Starting registration
+Insert successful
+About to redirect to login
+REGISTER CALLED: method=GET
+GET - rendering template
+REGISTER CALLED: method=POST
+POST processing
+Form data: {'name': 'ABC', 'email': 'abc12@gmail.com', 'password': '123456'}
+Values: name=ABC, email=abc12@gmail.com, password=*
+Starting registration
+Insert successful
+About to redirect to login
